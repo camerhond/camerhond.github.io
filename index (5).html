@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optometry practice AI assistant · Camerhon Diaz</title>
+<meta name="description" content="A live chat assistant on a Melbourne optometry practice's website: patient questions answered in the practice's own words, urgent symptoms routed to emergency care, and a clean handover to the team.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <a class="back" href="/">&larr; Camerhon Diaz</a>
+    <span class="tag">GoHighLevel Conversation AI</span>
+  </div>
+</div>
+
+<header class="hero wrap">
+  <span class="eyebrow">AI assistant · client build</span>
+  <h1>An AI assistant on an optometry practice's website</h1>
+  <p class="standfirst">A live chat assistant for a Melbourne optometry practice. It answers patient questions in the practice's own words, sends anything urgent to emergency care, and hands the conversation to the team when a person is needed. Every chat lands in the practice's CRM with the contact attached, so nothing is stranded in a widget.</p>
+  <div class="chips">
+    <span class="chip">Conversation AI agent</span>
+    <span class="chip">Website live chat</span>
+    <span class="chip">Human handover</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="rows">
+
+    <article class="row">
+      <figure>
+        <img src="assets/urgent-symptoms.png" alt="Chat: a patient reports sudden flashes of light and a dark curtain over their vision since that morning. The assistant replies that the symptoms may need urgent attention, tells them to seek immediate eye care rather than wait for a routine appointment, to attend an emergency department or the Royal Victorian Eye and Ear Hospital, and to call 000 for a medical emergency. The practice's phone number is redacted.">
+      </figure>
+      <div class="cap">
+        <h3>Urgent symptoms go to emergency care</h3>
+        <p>A patient reports flashes and a dark curtain over their vision. The assistant gives the full emergency reply before it answers anything else: immediate eye care, an emergency department or the Eye and Ear Hospital, 000 for a medical emergency. No booking offer, no product talk, no advice to wait.</p>
+      </div>
+    </article>
+
+    <article class="row">
+      <figure>
+        <img src="assets/opening-hours.png" alt="Chat: asked whether the practice is open on Saturdays, the assistant answers that Saturdays run 9am to 5pm, then gives the December closure dates and the reopening date.">
+      </figure>
+      <div class="cap">
+        <h3>Facts come from the practice, not the model</h3>
+        <p>Asked about Saturday hours, it answers from the practice's own wording and adds the holiday closure and the reopening date. Anything the practice has not given it, it does not invent.</p>
+      </div>
+    </article>
+
+    <article class="row">
+      <figure>
+        <img src="assets/handover.png" alt="Chat: asked to talk to a real person about an appointment, the assistant replies with the team's response hours and the clinic number (redacted), and a handover trigger fires.">
+      </figure>
+      <div class="cap">
+        <h3>A clean handover to the team</h3>
+        <p>A person is requested and the handover action fires. The visitor gets the team's response hours and the clinic number for a faster answer, and the team is notified in the CRM.</p>
+      </div>
+    </article>
+
+  </div>
+</div>
+
+<section class="wrap">
+  <h2>What it does</h2>
+  <p class="lede">The questions a front desk fields all day, answered without a staff member watching the chat window.</p>
+  <div class="cols">
+    <div class="card">
+      <h3>On the front foot</h3>
+      <ul>
+        <li><strong>Answers the everyday questions</strong> from the practice's approved wording: hours, address, parking, private billing, preparing for an appointment, spare parts for frames.</li>
+        <li><strong>Takes a name and contact details</strong>, with consent, so the team can follow up.</li>
+        <li><strong>Spots urgent symptoms</strong> and sends them to emergency care before it answers anything else in the message.</li>
+        <li><strong>Hands over to a person</strong> on request, when it fails to answer, or when it does not have the information.</li>
+        <li><strong>Offers the next step as a button</strong>: book an appointment, text the clinic, call the clinic.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>How it is wired</h3>
+      <ul>
+        <li><strong>A Conversation AI agent</strong> in the practice's GoHighLevel account, running auto-pilot on the live chat widget on the practice website.</li>
+        <li><strong>Knowledge in the prompt and the knowledge base</strong>, written with the practice, so policy answers come from them and not from the model's memory.</li>
+        <li><strong>Human handover actions</strong> on a person request, a failed answer, or missing information.</li>
+        <li><strong>A workflow behind the chat</strong> that emails the team and the practice owner on every new message, so a chat never sits unseen.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>The judgement inside it</h2>
+  <p class="lede">The rules are where the work is. A chat assistant on a health practice's website has to know when to stop.</p>
+  <div class="card wide">
+    <ul>
+      <li><strong>Urgent first, and it overrides everything.</strong> Sudden vision loss, flashes or floaters, severe pain, injury, chemical exposure, a red eye in a contact lens wearer. The emergency reply is given word for word and before anything else, even when the same message also asks about hours or booking.</li>
+      <li><strong>No clinical advice, by design.</strong> No diagnosis, no product picked for a symptom, no medical history collected in a chat window. Clinical questions go to the optometrist, and the assistant says so plainly.</li>
+      <li><strong>No invented answers.</strong> Asked something it has not been given, it says it does not know and hands over instead of filling the gap.</li>
+      <li><strong>Written like the practice.</strong> Australian English, no emojis, a length limit per reply, so it reads like the front desk rather than a chatbot.</li>
+      <li><strong>The handover carries its weight.</strong> The visitor gets the team's response hours and the clinic number, not "someone will be in touch".</li>
+    </ul>
+  </div>
+</section>
+
+<div class="wrap">
+  <p class="note">Screenshots are from the assistant's own test console inside the practice's CRM. The practice name, logo and phone number are removed, and no staff or patient names appear. Test conversations in that console never reach patients.</p>
+</div>
+
+</body>
+</html>
+

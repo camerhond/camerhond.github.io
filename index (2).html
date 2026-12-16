@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+
+
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Systems &amp; Integrations Command Center</title>
+<style>
+:root{
+  --bg:#f4f6fb; --panel:#ffffff; --ink:#16213a; --muted:#66708c; --line:#e4e8f2;
+  --brand:#3d5af1; --brand-dark:#2c44b8; --ok:#0e9f6e; --warn:#d97706; --crit:#dc2626; --high:#ea580c; --med:#ca8a04; --low:#64748b;
+  --radius:14px; --shadow:0 1px 3px rgba(22,33,58,.07),0 4px 14px rgba(22,33,58,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+.app{display:flex;min-height:100vh}
+/* sidebar */
+.side{width:232px;background:#101a33;color:#c6cddf;padding:20px 12px;position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0}
+.side h1{font-size:15px;color:#fff;padding:0 10px 4px;letter-spacing:.2px}
+.side .sub{font-size:11px;color:#7e8ab0;padding:0 10px 16px}
+.nav button{display:flex;width:100%;text-align:left;background:none;border:0;color:#c6cddf;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px;align-items:center;gap:9px}
+.nav button:hover{background:#1b2749}
+.nav button.active{background:var(--brand);color:#fff}
+.nav .num{display:inline-flex;width:20px;height:20px;border-radius:6px;background:#22305a;color:#9fb0dd;font-size:11px;align-items:center;justify-content:center;flex-shrink:0}
+.nav button.active .num{background:rgba(255,255,255,.22);color:#fff}
+.nav .grp{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#66739c;padding:14px 10px 5px}
+/* main */
+.main{flex:1;padding:26px 30px;max-width:1180px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:12px;flex-wrap:wrap}
+.topbar h2{font-size:20px}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;background:#fff4d6;color:#92610a;border:1px solid #f0dfa8}
+.btn{background:var(--brand);color:#fff;border:0;padding:8px 14px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600}
+.btn:hover{background:var(--brand-dark)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{background:#f0f2f9}
+.btn.sm{padding:4px 10px;font-size:12px;border-radius:7px}
+.grid{display:grid;gap:14px}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.card h3{font-size:14px;margin-bottom:10px}
+.card .hint{font-size:12px;color:var(--muted);margin-top:8px}
+.stat .v{font-size:26px;font-weight:700}
+.stat .l{font-size:12px;color:var(--muted);margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:7px 9px;border-bottom:1px solid var(--line)}
+td{padding:8px 9px;border-bottom:1px solid #eef1f8;vertical-align:top}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.pill.Critical{background:#fde2e2;color:var(--crit)} .pill.High{background:#fdeadb;color:var(--high)}
+.pill.Medium{background:#fdf6d8;color:var(--med)} .pill.Low{background:#e9edf5;color:var(--low)}
+.pill.Owner{background:#e5e0fb;color:#6d28d9} .pill.AI{background:#d9f3e6;color:var(--ok)}
+.pill.Hire{background:#dbe6fd;color:var(--brand-dark)}
+.pill.todo{background:#e9edf5;color:#475569}.pill.prog{background:#dbe6fd;color:var(--brand-dark)}
+.pill.blocked{background:#fde2e2;color:var(--crit)}.pill.done{background:#d9f3e6;color:var(--ok)}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-family:inherit;background:#fff}
+textarea{resize:vertical;min-height:70px}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+/* kanban */
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}
+.kcol{background:#eceff6;border-radius:12px;padding:10px}
+.kcol h4{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:2px 4px 10px}
+.kcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:9px;box-shadow:var(--shadow)}
+.kcard .t{font-weight:600;font-size:13px;margin-bottom:6px}
+.kcard .m{font-size:11px;color:var(--muted);margin:3px 0}
+.kcard .actions{display:flex;gap:6px;margin-top:8px}
+/* discovery */
+.wiz{max-width:640px;margin:0 auto}
+.prog-bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:12px 0 22px}
+.prog-bar i{display:block;height:100%;background:var(--brand);width:0;transition:width .3s}
+.stepq{font-size:19px;font-weight:700;margin-bottom:6px}
+.stepd{color:var(--muted);font-size:13px;margin-bottom:16px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font-size:14px}
+.opt:hover{border-color:var(--brand);background:#f5f7ff}
+.opt.sel{border-color:var(--brand);background:#eef2ff;font-weight:600}
+.wiznav{display:flex;justify-content:space-between;margin-top:20px}
+.assume{font-size:12px;background:#fff8e8;border:1px solid #f0dfa8;color:#7a5410;border-radius:8px;padding:8px 11px;margin-top:10px}
+pre.report{background:#0f1830;color:#d6e0ff;border-radius:10px;padding:16px 18px;font-size:12.5px;line-height:1.65;white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.scorebar{height:7px;border-radius:4px;background:var(--line);overflow:hidden;min-width:90px}
+.scorebar i{display:block;height:100%}
+.tpl{cursor:pointer}.tpl:hover{border-color:var(--brand)}
+.tpl pre{background:#f7f8fc;border:1px solid var(--line);color:#33415e}
+.jd{white-space:pre-wrap;font-size:13px;line-height:1.6;background:#f7f8fc;border:1px solid var(--line);border-radius:10px;padding:16px}
+.footer-note{margin-top:26px;font-size:11.5px;color:var(--muted)}
+.modal-bg{position:fixed;inset:0;background:rgba(16,26,51,.45);display:flex;align-items:center;justify-content:center;z-index:50}
+.modal-bg.hidden{display:none}
+.hidden{display:none}
+.modal{background:#fff;border-radius:14px;padding:22px;width:min(560px,92vw);max-height:88vh;overflow-y:auto}
+.modal h3{margin-bottom:6px}
+@media(max-width:900px){.side{display:none}.kanban{grid-template-columns:1fr 1fr}.main{padding:18px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <h1>Command Center</h1>
+    <div class="sub">Systems &amp; Integrations OS</div>
+    <nav class="nav" id="nav">
+      <button data-v="dashboard" class="active">&#9635; Dashboard</button>
+      <button data-v="discovery">&#9673; Discovery walkthrough</button>
+      <button data-v="program">&#9783; Portfolio program</button>
+      <div class="grp">Understand</div>
+      <button data-v="inventory"><span class="num">1</span> Systems inventory</button>
+      <button data-v="audit"><span class="num">2</span> Systems audit</button>
+      <button data-v="priorities"><span class="num">3</span> Priorities</button>
+      <div class="grp">Delegate</div>
+      <button data-v="delegation"><span class="num">4</span> Delegation planner</button>
+      <button data-v="hiring"><span class="num">5</span> Hiring strategy</button>
+      <button data-v="candidates"><span class="num">6</span> Candidate testing</button>
+      <div class="grp">Run</div>
+      <button data-v="tasks"><span class="num">7</span> Tasks</button>
+      <button data-v="sops"><span class="num">8</span> SOPs &amp; handover</button>
+      <button data-v="report"><span class="num">9</span> Weekly report</button>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h2 id="viewtitle">Dashboard</h2>
+        <div style="font-size:12px;color:var(--muted)" id="bizname"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="badge">Sample data - fictional business</span>
+        <button class="btn ghost sm" id="resetBtn">Reset demo</button>
+      </div>
+    </div>
+    <div id="view"></div>
+    <div class="footer-note">Built as a portfolio demonstration. All business data is fictional sample data; agents were verified against automated sample-data tests.</div>
+  </main>
+</div>
+<div class="modal-bg hidden" id="modalBg"><div class="modal" id="modalBox"></div></div>
+<script src="agents.js"></script>
+<script>
+(function(){
+'use strict';
+var A = window.CCAgents;
+var LS = 'cc-state-v1';
+var state;
+function load(){ try{ state = JSON.parse(localStorage.getItem(LS)); }catch(e){ state=null; } if(!state) state = seed(); }
+function seed(){ return JSON.parse(JSON.stringify(A.SAMPLE)); }
+function save(){ localStorage.setItem(LS, JSON.stringify(state)); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+var TITLES = {dashboard:'Dashboard',discovery:'Discovery walkthrough',program:'Portfolio program - Elevate Wellness Group',inventory:'1 - Systems inventory',audit:'2 - Systems audit',priorities:'3 - Prioritization',delegation:'4 - Delegation planner',hiring:'5 - Hiring strategy',candidates:'6 - Candidate testing',tasks:'7 - Task & project management',sops:'8 - SOPs & handover',report:'9 - Weekly report'};
+
+/* ---------- views ---------- */
+var V = {};
+
+V.dashboard = function(el){
+  var ranked = A.prioritize(state.issues);
+  var open = ranked.filter(function(i){return !i.resolved;});
+  var crit = open.filter(function(i){return i.tier==='Critical'||i.tier==='High';});
+  var dec = state.tasks.filter(function(t){return t.needsDecision && t.status!=='Done';});
+  var counts = {'To Do':0,'In Progress':0,'Blocked':0,'Done':0};
+  state.tasks.forEach(function(t){ counts[t.status]=(counts[t.status]||0)+1; });
+  el.innerHTML =
+   '<div class="grid c4">'+
+    stat(state.platforms.length,'Platforms tracked')+
+    stat(open.length,'Open issues', crit.length+' critical/high')+
+    stat(counts['In Progress']+counts['To Do']+counts['Blocked'],'Open tasks', counts.Blocked+' blocked')+
+    stat(state.hoursUsed+' / '+state.hoursBudget+' h','Hours used this week')+
+   '</div>'+
+   '<div class="grid c2" style="margin-top:14px">'+
+    '<div class="card"><h3>Top priorities</h3><table>'+
+      open.slice(0,5).map(function(i){return '<tr><td><span class="pill '+i.tier+'">'+i.tier+'</span></td><td>'+esc(i.title)+'</td><td style="text-align:right;color:var(--muted)">'+i.score+'</td></tr>';}).join('')+
+    '</table><div class="hint">Scored by the prioritization agent from impact, time saved, cost and difficulty.</div></div>'+
+    '<div class="card"><h3>Decisions needed from you</h3>'+
+      (dec.length? '<table>'+dec.map(function(t){return '<tr><td>'+esc(t.title)+'</td><td style="color:var(--muted)">'+esc(t.blocker||'')+'</td></tr>';}).join('')+'</table>' : '<div class="hint">Nothing waiting on you.</div>')+
+      '<div class="hint">The weekly report (module 9) surfaces these every week so nothing sits silently.</div></div>'+
+   '</div>';
+  function stat(v,l,s){ return '<div class="card stat"><div class="v">'+v+'</div><div class="l">'+l+(s?' - '+s:'')+'</div></div>'; }
+};
+
+/* --- Discovery walkthrough --- */
+var wiz = {step:0, answers:{}};
+V.discovery = function(el){
+  if (wiz.step >= A.DISCOVERY_STEPS.length) return wizDone(el);
+  var s = A.DISCOVERY_STEPS[wiz.step];
+  var pct = Math.round((wiz.step)/A.DISCOVERY_STEPS.length*100);
+  var body = '';
+  if (s.type==='choice'){
+    body = s.options.map(function(o){ return '<button class="opt" data-opt="'+esc(o)+'">'+esc(o)+'</button>'; }).join('');
+  } else {
+    body = '<textarea id="wizText" rows="4" placeholder="Type your answer..."></textarea><div style="margin-top:14px;text-align:right"><button class="btn" id="wizNext">'+(wiz.step===A.DISCOVERY_STEPS.length-1?'Finish':'Next')+'</button></div>';
+  }
+  el.innerHTML = '<div class="wiz card"><div style="font-size:12px;color:var(--muted)">Step '+(wiz.step+1)+' of '+A.DISCOVERY_STEPS.length+' - '+pct+'% complete</div>'+
+   '<div class="prog-bar"><i style="width:'+pct+'%"></i></div>'+
+   '<div class="stepq">'+esc(s.q)+'</div><div class="stepd">One question at a time. Your answers populate the system; anything not yet known is labeled as an assumption, never invented.</div>'+
+   body+'<div class="wiznav"><button class="btn ghost sm" id="wizBack" '+(wiz.step===0?'disabled style="opacity:.4"':'')+'>Back</button><span></span></div></div>';
+  el.querySelectorAll('.opt').forEach(function(b){ b.onclick=function(){ wiz.answers[s.id]=b.dataset.opt; wiz.step++; save(); render('discovery'); }; });
+  var nx = el.querySelector('#wizNext');
+  if (nx) nx.onclick=function(){ var t=el.querySelector('#wizText').value.trim(); if(!t){el.querySelector('#wizText').focus();return;} wiz.answers[s.id]=t; wiz.step++; render('discovery'); };
+  var bk = el.querySelector('#wizBack'); if (bk) bk.onclick=function(){ if(wiz.step>0){wiz.step--; render('discovery');} };
+};
+function wizDone(el){
+  var pop = A.discoveryPopulate(wiz.answers);
+  el.innerHTML = '<div class="wiz card"><div class="stepq">Discovery complete</div>'+
+   '<div class="stepd">Objective: <b>'+esc(pop.objective)+'</b> - Personal time budget: <b>'+esc(pop.timeBudget)+' h/week</b></div>'+
+   '<p style="font-size:13px;margin-bottom:10px">The walkthrough populated <b>'+pop.platforms.length+' platform records</b> and <b>'+pop.issues.length+' scored audit issues</b>. Review them in modules 1 and 2 - every placeholder is labeled so nothing looks more finished than it is.</p>'+
+   pop.assumptions.map(function(a){return '<div class="assume">Assumption: '+esc(a)+'</div>';}).join('')+
+   '<div style="margin-top:16px;display:flex;gap:8px"><button class="btn" id="applyPop">Add to my command center</button><button class="btn ghost" id="restartWiz">Start over</button></div></div>';
+  el.querySelector('#applyPop').onclick=function(){
+    pop.platforms.forEach(function(p){ state.platforms.push(p); });
+    pop.issues.forEach(function(i){ state.issues.push(i); });
+    save(); wiz={step:0,answers:{}}; render('inventory');
+  };
+  el.querySelector('#restartWiz').onclick=function(){ wiz={step:0,answers:{}}; render('discovery'); };
+}
+
+/* --- Central tracker for the 8-project portfolio build --- */
+V.program = function(el){
+  var pc = {'Complete':'done','In build':'prog','Not started':'todo','Blocked':'blocked'};
+  el.innerHTML = '<div class="card"><h3>Build order: sequential. Project 1 completes - tested, documented, case study - before Project 2 starts.</h3><table><tr><th>#</th><th>Project</th><th>Status</th><th>Testing</th><th>Documentation</th><th>Blocker / next</th></tr>'+
+   A.PROGRAM.map(function(p){ return '<tr><td><b>'+p.n+'</b></td><td>'+esc(p.title)+'</td><td><span class="pill '+(pc[p.status]||'todo')+'">'+esc(p.status)+'</span></td><td>'+esc(p.testing)+'</td><td>'+esc(p.docs)+'</td><td style="color:var(--muted);font-size:12px">'+esc(p.blocker)+'</td></tr>'; }).join('')+
+   '</table><div class="hint">Rule from the master instruction: build the parts you can, and clearly identify anything that needs manual platform access.</div></div>';
+};
+
+/* --- M1 inventory --- */
+V.inventory = function(el){
+  el.innerHTML = '<div class="card"><h3>Platforms &amp; tools</h3><table><tr><th>Platform</th><th>What it does</th><th>Connects to</th><th>Managed by</th><th>Known problems</th></tr>'+
+   state.platforms.map(function(p,ix){ return '<tr><td><b>'+esc(p.name)+'</b>'+(p.assumptions?'<div class="hint">'+esc(p.assumptions)+'</div>':'')+'</td><td>'+esc(p.purpose)+'</td><td>'+esc(p.connectsTo)+'</td><td>'+esc(p.owner)+'</td><td>'+(esc(p.problems)||'<span style="color:var(--ok)">None recorded</span>')+'</td></tr>'; }).join('')+
+   '</table></div>'+
+   '<div class="card" style="margin-top:14px"><h3>Add a platform</h3><div class="row"><div><label>Name</label><input id="pName"></div><div><label>What it does</label><input id="pPurpose"></div><div><label>Connects to</label><input id="pConn"></div><div><label>Managed by</label><input id="pOwner"></div><div><label>Known problems</label><input id="pProb"></div></div>'+
+   '<div style="margin-top:12px"><button class="btn" id="addP">Add platform</button></div></div>';
+  el.querySelector('#addP').onclick=function(){
+    var v=function(id){return el.querySelector(id).value.trim();};
+    if(!v('#pName'))return;
+    state.platforms.push({name:v('#pName'),purpose:v('#pPurpose')||'To document',connectsTo:v('#pConn')||'To document',owner:v('#pOwner')||'To document',problems:v('#pProb')});
+    save(); render('inventory');
+  };
+};
+
+/* --- M2 audit --- */
+function issueForm(){
+  return '<div class="row"><div style="flex:2"><label>Issue</label><input id="iTitle" placeholder="What is broken, manual or disconnected?"></div>'+
+   '<div><label>Impact (1-5)</label><input id="iImpact" type="number" min="1" max="5" value="3"></div>'+
+   '<div><label>Time saved (1-5)</label><input id="iTime" type="number" min="1" max="5" value="3"></div>'+
+   '<div><label>$ cost / month</label><input id="iCost" type="number" min="0" value="0"></div>'+
+   '<div><label>Difficulty (1-5)</label><input id="iDiff" type="number" min="1" max="5" value="3"></div></div>'+
+   '<div style="margin-top:12px"><button class="btn" id="addI">Score &amp; add issue</button></div>';
+}
+V.audit = function(el){
+  var ranked = A.prioritize(state.issues);
+  el.innerHTML = '<div class="card"><h3>Audit log - scored by the prioritization agent</h3><table><tr><th>Issue</th><th>Source</th><th>Score</th><th>Tier</th><th>Why</th></tr>'+
+   ranked.map(function(i){ return '<tr><td><b>'+esc(i.title)+'</b>'+(i.assumptions?'<div class="hint">'+esc(i.assumptions)+'</div>':'')+'</td><td>'+esc(i.source||'-')+'</td>'+
+    '<td><div class="scorebar"><i style="width:'+i.score+'%;background:'+(i.tier==='Critical'?'var(--crit)':i.tier==='High'?'var(--high)':i.tier==='Medium'?'var(--med)':'var(--low)')+'"></i></div><div class="hint">'+i.score+'/100</div></td>'+
+    '<td><span class="pill '+i.tier+'">'+i.tier+'</span></td><td style="color:var(--muted);font-size:12px">'+esc(i.rationale)+'</td></tr>'; }).join('')+
+   '</table><div class="hint">Impact, time saved, monthly cost and difficulty combine into a 0-100 score. No invented problems: every issue comes from the walkthrough or is added here with its source.</div></div>'+
+   '<div class="card" style="margin-top:14px"><h3>Log a new issue</h3>'+issueForm()+'</div>';
+  el.querySelector('#addI').onclick=function(){
+    var v=function(id){return el.querySelector(id).value;};
+    if(!v('#iTitle').trim())return;
+    state.issues.push({title:v('#iTitle').trim(),impact:+v('#iImpact'),timeSaved:+v('#iTime'),costUsd:+v('#iCost'),difficulty:+v('#iDiff'),source:'Manual entry'});
+    save(); render('audit');
+  };
+};
+
+/* --- M3 priorities --- */
+V.priorities = function(el){
+  var ranked = A.prioritize(state.issues);
+  var tiers = ['Critical','High','Medium','Low'];
+  el.innerHTML = '<div class="grid c2">' + tiers.map(function(t){
+    var items = ranked.filter(function(i){return i.tier===t;});
+    return '<div class="card"><h3><span class="pill '+t+'">'+t+'</span> <span style="color:var(--muted);font-weight:400;font-size:12px">'+items.length+' item(s)</span></h3>'+
+     (items.length? '<table>'+items.map(function(i){return '<tr><td>'+esc(i.title)+'</td><td style="text-align:right;color:var(--muted)">'+i.score+'</td></tr>';}).join('')+'</table>' : '<div class="hint">None.</div>')+
+     '<div class="hint">'+(t==='Critical'?'Broken or costing money - fix first.':t==='High'?'Significant time/money improvement - this month.':t==='Medium'?'Useful - schedule after high items.':'Nice to have - revisit later.')+'</div></div>';
+  }).join('') + '</div>';
+};
+
+/* --- M4 delegation --- */
+V.delegation = function(el){
+  var rows = state.tasks.map(function(t){ var r=A.routeTask(t); return {t:t,r:r}; });
+  el.innerHTML = '<div class="card"><h3>Who should do each task - routed by the delegation agent</h3><table><tr><th>Task</th><th>Route</th><th>Skills needed</th><th>Est. hours</th><th>Needs your approval</th><th>Why</th></tr>'+
+   rows.map(function(x){ return '<tr><td><b>'+esc(x.t.title)+'</b></td><td><span class="pill '+(x.r.route==='Owner'?'Owner':x.r.route==='AI'?'AI':'Hire')+'">'+x.r.route+'</span></td><td>'+esc(x.r.skills.join(', '))+'</td><td>'+esc(x.r.hours)+'</td><td>'+(x.r.approval?'Yes':'No')+'</td><td style="color:var(--muted);font-size:12px">'+esc(x.r.why)+'</td></tr>'; }).join('')+
+   '</table><div class="hint">Conservative routing: anything touching money, credentials, client data or strategy stays with the owner. AI drafts; a human reviews before anything is sent.</div></div>';
+};
+
+/* --- M5 hiring --- */
+V.hiring = function(el){
+  var routed = state.tasks.map(function(t){ return A.routeTask(t); });
+  var role = A.recommendRole(routed);
+  var jd = buildJD(role);
+  el.innerHTML =
+   '<div class="grid c2"><div class="card"><h3>Smallest practical role</h3>'+
+    '<div style="font-size:17px;font-weight:700">'+esc(role.title)+'</div>'+
+    '<div style="margin:8px 0"><span class="pill Hire">'+esc(role.hoursPerWeek)+' hours / week</span></div>'+
+    '<p style="font-size:13px;margin:8px 0"><b>Top skills from your actual task mix:</b> '+esc(role.topSkills.join(', ')||'General technical VA')+'</p>'+
+    '<p style="font-size:13px;color:var(--muted)">'+esc(role.rationale)+'</p>'+
+    '<div class="assume">'+esc(role.note)+'</div></div>'+
+   '<div class="card"><h3>Structure</h3><table>'+
+    '<tr><td>Engagement</td><td>Part-time, hourly, 4-week paid trial first</td></tr>'+
+    '<tr><td>Decision authority</td><td>Executes approved tasks; money, sending to customers and account access always need owner approval</td></tr>'+
+    '<tr><td>Performance</td><td>Weekly report delivered on time; acceptance criteria met; blockers flagged within 24h</td></tr>'+
+    '<tr><td>Compensation</td><td>Hourly, capped at the weekly budget above; reviewed after trial</td></tr>'+
+   '</table></div></div>'+
+   '<div class="card" style="margin-top:14px"><h3>Generated job description</h3><div class="jd" id="jdText">'+esc(jd)+'</div>'+
+   '<div style="margin-top:12px"><button class="btn" id="copyJD">Copy job description</button></div></div>';
+  el.querySelector('#copyJD').onclick=function(){ navigator.clipboard && navigator.clipboard.writeText(jd); el.querySelector('#copyJD').textContent='Copied'; };
+};
+function buildJD(role){
+  return role.title+'\n\n'+
+  'We run a small online business and need a part-time technical operations person to own our systems, integrations and automations. This is not a marketing or sales role.\n\n'+
+  'Hours: '+role.hoursPerWeek+' per week to start, with a paid 4-week trial.\n\n'+
+  'What you will do:\n'+
+  '- Understand our existing setup before changing anything\n'+
+  '- Connect software and keep integrations healthy\n'+
+  '- Build and repair automations; troubleshoot technical problems\n'+
+  '- Document systems so knowledge does not live in one head\n'+
+  '- Send a short weekly report: done, in progress, blocked, decisions needed, hours used\n\n'+
+  'Skills we need: '+(role.topSkills.join(', ')||'general technical VA work')+'. You must show real systems you have connected or fixed, not just list tools.\n\n'+
+  'How we work: every task comes with a written objective, instructions and acceptance criteria. You flag blockers within 24 hours. Money, customer-facing sends and account access always go through the owner.';
+}
+
+/* --- M6 candidates --- */
+V.candidates = function(el){
+  var areas = A.SCORECARD.map(function(s){
+    return '<div class="row" style="align-items:center;margin-bottom:6px"><div style="flex:2"><b>'+esc(s.area)+'</b> <span style="color:var(--muted);font-size:12px">(weight '+s.weight+')</span><div style="font-size:12px;color:var(--muted)">'+esc(s.what)+'</div></div>'+
+    '<div><select data-area="'+esc(s.area)+'">'+[0,1,2,3,4,5].map(function(n){return '<option value="'+n+'">'+n+'</option>';}).join('')+'</select></div></div>';
+  }).join('');
+  el.innerHTML =
+   '<div class="grid c2"><div class="card"><h3>Candidate scorecard</h3>'+areas+
+    '<div style="margin-top:14px"><button class="btn" id="scoreBtn">Score candidate</button> <span id="verdict" style="margin-left:10px;font-weight:700"></span></div>'+
+    '<div class="hint">Weighted scoring separates people who understand integrations from people who only know how to click around one tool.</div></div>'+
+   '<div class="card"><h3>Assessment kit</h3><table>'+
+    '<tr><td><b>Application questions</b></td><td>Describe an integration you built end to end. What broke first, and how did you find out?</td></tr>'+
+    '<tr><td><b>Technical assessment</b></td><td>Paid 2-4h task: fix a deliberately broken sample workflow with duplicate messages and a disconnected webhook.</td></tr>'+
+    '<tr><td><b>Troubleshooting scenario</b></td><td>"Customers got two identical SMS messages last night. Walk me through your diagnosis, out loud."</td></tr>'+
+    '<tr><td><b>Systems walkthrough</b></td><td>Candidate shares screen and walks through a real automation they own, including error handling.</td></tr>'+
+    '<tr><td><b>Communication check</b></td><td>Score their written status updates during the paid task.</td></tr>'+
+   '</table></div></div>';
+  el.querySelector('#scoreBtn').onclick=function(){
+    var scores={}; el.querySelectorAll('select[data-area]').forEach(function(s){ scores[s.dataset.area]=+s.value; });
+    var r=A.scoreCandidate(scores);
+    el.querySelector('#verdict').textContent = r.percent+'% - '+r.verdict;
+    el.querySelector('#verdict').style.color = r.percent>=75?'var(--ok)':r.percent>=55?'var(--warn)':'var(--crit)';
+  };
+};
+
+/* --- M7 tasks --- */
+V.tasks = function(el){
+  var cols = ['To Do','In Progress','Blocked','Done'];
+  var cls = {'To Do':'todo','In Progress':'prog','Blocked':'blocked','Done':'done'};
+  el.innerHTML = '<div style="margin-bottom:12px"><button class="btn" id="newTask">+ New task</button></div>'+
+   '<div class="kanban">'+cols.map(function(c){
+     var items = state.tasks.map(function(t,ix){t._ix=ix;return t;}).filter(function(t){return t.status===c;});
+     return '<div class="kcol"><h4>'+c+' ('+items.length+')</h4>'+items.map(function(t){
+       return '<div class="kcard"><div class="t">'+esc(t.title)+'</div>'+
+        '<span class="pill '+(t.priority||'Low')+'">'+esc(t.priority||'Low')+'</span>'+
+        '<div class="m">'+esc(t.assignee||'Unassigned')+(t.due?' - due '+esc(t.due):'')+'</div>'+
+        (t.blocker?'<div class="m" style="color:var(--crit)">Blocked: '+esc(t.blocker)+'</div>':'')+
+        (t.needsDecision?'<div class="m" style="color:var(--warn)">Needs your decision</div>':'')+
+        '<div class="actions">'+cols.filter(function(x){return x!==c;}).map(function(x){return '<button class="btn ghost sm" data-mv="'+t._ix+'" data-to="'+x+'">'+x+'</button>';}).join('')+'</div></div>';
+     }).join('')+'</div>';
+   }).join('')+'</div>';
+  el.querySelectorAll('[data-mv]').forEach(function(b){ b.onclick=function(){ state.tasks[+b.dataset.mv].status=b.dataset.to; save(); render('tasks'); }; });
+  el.querySelector('#newTask').onclick=function(){ taskModal(); };
+};
+function taskModal(){
+  var m=document.getElementById('modalBg'), box=document.getElementById('modalBox');
+  box.innerHTML='<h3>New task</h3><div class="hint" style="margin-bottom:8px">Every task carries an objective, outcome, instructions, owner, deadline and acceptance criteria - so you never re-explain work.</div>'+
+   '<label>Title</label><input id="tTitle"><div class="row"><div><label>Objective</label><input id="tObj"></div><div><label>Required outcome</label><input id="tOut"></div></div>'+
+   '<label>Instructions</label><textarea id="tIns"></textarea><div class="row"><div><label>Responsible</label><input id="tWho"></div><div><label>Deadline</label><input id="tDue"></div><div><label>Priority</label><select id="tPri"><option>Critical</option><option>High</option><option selected>Medium</option><option>Low</option></select></div></div>'+
+   '<label>Acceptance criteria</label><input id="tAcc">'+
+   '<div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" id="tCancel">Cancel</button><button class="btn" id="tSave">Add task</button></div>';
+  m.classList.remove('hidden');
+  box.querySelector('#tCancel').onclick=function(){m.classList.add('hidden');};
+  box.querySelector('#tSave').onclick=function(){
+    var v=function(id){return box.querySelector(id).value.trim();};
+    if(!v('#tTitle'))return;
+    state.tasks.push({title:v('#tTitle'),objective:v('#tObj'),outcome:v('#tOut'),instructions:v('#tIns'),assignee:v('#tWho'),due:v('#tDue'),priority:v('#tPri'),acceptance:v('#tAcc'),status:'To Do',needsDecision:false,blocker:''});
+    save(); m.classList.add('hidden'); render('tasks');
+  };
+}
+
+/* --- M8 SOPs --- */
+var TEMPLATES = {
+ 'Standard operating procedure':'# SOP: [name]\nOwner: [who]  |  Last reviewed: [date]\n\n## When this applies\n## Steps\n1. \n## If something goes wrong\n## Related systems\n',
+ 'Integration documentation':'# Integration: [A] <-> [B]\n\n## What flows where\n## Trigger and direction\n## Field mapping\n## Failure behavior & alerts\n## How to test after changes\n## Credentials / access (vault reference only)\n',
+ 'Automation documentation':'# Automation: [name]\nPlatform: [GHL/Zapier/...]  |  Status: draft/live\n\n## Purpose\n## Trigger\n## Steps and branches\n## Suppression / duplicate prevention\n## How it was tested (date, test records, result)\n## Known limitations\n',
+ 'Troubleshooting guide':'# Troubleshooting: [symptom]\n\n## First checks (2 min)\n## Isolate the layer: trigger -> platform -> delivery\n## Common causes seen before\n## Fix and verify steps\n## When to escalate to the owner\n',
+ 'Handover note':'# Handover: [area] - [date]\n\n## Current state\n## Open tasks and their status\n## Decisions waiting on the owner\n## Where everything lives (links)\n## What I would watch next week\n'
+};
+V.sops = function(el){
+  el.innerHTML = '<div class="grid c2">'+Object.keys(TEMPLATES).map(function(k){
+    return '<div class="card tpl" data-tpl="'+esc(k)+'"><h3>'+esc(k)+'</h3><pre class="report" style="max-height:180px;overflow:hidden">'+esc(TEMPLATES[k])+'</pre><div class="hint">Click to copy this template.</div></div>';
+  }).join('')+'</div><div class="hint" style="margin-top:10px">Goal: knowledge documented, not living in one person\'s head.</div>';
+  el.querySelectorAll('.tpl').forEach(function(c){ c.onclick=function(){ navigator.clipboard && navigator.clipboard.writeText(TEMPLATES[c.dataset.tpl]); c.querySelector('.hint').textContent='Copied to clipboard.'; }; });
+};
+
+/* --- M9 report --- */
+V.report = function(el){
+  var today = new Date().toISOString().slice(0,10);
+  el.innerHTML = '<div class="grid c2"><div class="card"><h3>Inputs</h3>'+
+   '<label>Week ending</label><input id="rWeek" value="'+today+'">'+
+   '<label>Hours used this week</label><input id="rHours" type="number" step="0.5" value="'+state.hoursUsed+'">'+
+   '<label>Weekly hour budget</label><input id="rBudget" type="number" step="0.5" value="'+state.hoursBudget+'">'+
+   '<div style="margin-top:14px"><button class="btn" id="genR">Generate report</button> <button class="btn ghost" id="copyR">Copy</button></div></div>'+
+   '<div class="card"><h3>Weekly report</h3><pre class="report" id="rOut"></pre><div class="hint">Generated from live task state by the reporting agent - short on purpose.</div></div></div>';
+  function gen(){
+    state.hoursUsed=+el.querySelector('#rHours').value; state.hoursBudget=+el.querySelector('#rBudget').value; save();
+    el.querySelector('#rOut').textContent = A.weeklyReport(state.tasks, state.hoursUsed, el.querySelector('#rWeek').value)+'\nBudget: '+state.hoursUsed+' of '+state.hoursBudget+' h used';
+  }
+  el.querySelector('#genR').onclick=gen; gen();
+  el.querySelector('#copyR').onclick=function(){ navigator.clipboard && navigator.clipboard.writeText(el.querySelector('#rOut').textContent); };
+};
+
+/* ---------- router ---------- */
+function render(v){
+  document.querySelectorAll('#nav button').forEach(function(b){ b.classList.toggle('active', b.dataset.v===v); });
+  document.getElementById('viewtitle').textContent = TITLES[v];
+  document.getElementById('bizname').textContent = state.business;
+  V[v](document.getElementById('view'));
+}
+document.querySelectorAll('#nav button').forEach(function(b){ b.onclick=function(){ location.hash=b.dataset.v; render(b.dataset.v); }; });
+window.addEventListener('hashchange',function(){ var v=location.hash.slice(1); if(V[v]) render(v); });
+document.getElementById('resetBtn').onclick=function(){ if(confirm('Reset to the sample dataset? Your edits are discarded.')){ state=seed(); wiz={step:0,answers:{}}; save(); render('dashboard'); } };
+document.getElementById('modalBg').onclick=function(e){ if(e.target.id==='modalBg') e.target.classList.add('hidden'); };
+load(); var initV=location.hash.slice(1); render(V[initV]?initV:'dashboard');
+})();
+</script>
+</body>
+</html>
+
+
